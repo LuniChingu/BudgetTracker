@@ -202,9 +202,9 @@ public partial class DashboardViewModel : ObservableObject
 
         BudgetTrendSeries =
         [
-            MakeSlice("Needs", NeedsActual, "#b09bba"),
-            MakeSlice("Wants", WantsActual, "#a6ad9d"),
-            MakeSlice("Savings", SavingsActual, "#dca28e")
+            MakeSlice("Needs", NeedsActual, "#718BA8"),
+            MakeSlice("Wants", WantsActual, "#AD829F"),
+            MakeSlice("Savings", SavingsActual, "#87996F")
         ];
     }
 

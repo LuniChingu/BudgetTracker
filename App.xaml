@@ -12,12 +12,14 @@
                 <ResourceDictionary Source="/Styles/Controls/RadioButtonStyles.xaml"/>
                 <ResourceDictionary Source="/Styles/Controls/ButtonStyles.xaml"/>
                 <ResourceDictionary Source="/Styles/Controls/DataGridStyles.xaml"/>
-                <ResourceDictionary Source="Styles/Controls/ComboBoxStyles.xaml"/>
+                <ResourceDictionary Source="/Styles/Controls/ComboBoxStyles.xaml"/>
+                <ResourceDictionary Source="/Styles/Controls/StackPanelStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             
             <!-- Converters -->
             <conv:CategoryToBrushConverter x:Key="CategoryToBrushConverter"/>
             <conv:CategoryToIconConverter x:Key="CategoryToIconConverter"/>
+            <conv:CategoryToGroupBrushConverter x:Key="CategoryToGroupBrushConverter"/>
             <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Resources/Fonts/Geom.ttf#Geom</FontFamily>
         </ResourceDictionary>
     </Application.Resources>

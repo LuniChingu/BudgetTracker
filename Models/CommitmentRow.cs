@@ -11,6 +11,7 @@ public class CommitmentRow
         Progress = commitment.InstallmentCount > 0 ? Math.Min(100.0, (double)PaidCount / Commitment.InstallmentCount * 100) : 0;
         FrequencyText = GetFrequencyText();
         IsDueThisMonth = CheckDueThisMonth(month);
+        LastDate = commitment.FirstDueDate.AddMonths(Math.Max(0, commitment.InstallmentCount - 1));
     }
     
     public Commitment Commitment { get; }
@@ -20,6 +21,7 @@ public class CommitmentRow
     public double Progress { get; }
     public string FrequencyText { get; }
     public bool IsDueThisMonth { get; }
+    public DateTime LastDate { get; }
 
     private string GetFrequencyText() => Commitment.IntervalMonths switch
     {
