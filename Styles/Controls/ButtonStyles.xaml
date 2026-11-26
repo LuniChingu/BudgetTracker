@@ -115,7 +115,7 @@
     
     <!-- Confirm Button style -->
     <Style x:Key="ConfirmButtonStyle" TargetType="Button">
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="#E8E2DC"/>
         <Setter Property="FontFamily" Value="./../../Resources/Fonts/#Geom"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="FontSize" Value="14"/>
@@ -124,12 +124,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="#8c7697" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Root" Background="#8178A5" CornerRadius="10" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#7a6585"/>
+                            <Setter TargetName="Root" Property="Background" Value="#655D83"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>

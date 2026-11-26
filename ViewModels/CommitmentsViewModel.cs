@@ -1,10 +1,13 @@
 using System.Collections.ObjectModel;
+using System.Windows.Documents;
 using CommunityToolkit.Mvvm.ComponentModel;
 using BudgetTracker.Models;
 using BudgetTracker.Services;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BudgetTracker.ViewModels;
+
+public enum CommitmentsViewMode { Overview, Loans, Installments, Subscriptions, Bills, Fixed }
 
 public partial class CommitmentsViewModel : ObservableObject
 {
@@ -14,10 +17,20 @@ public partial class CommitmentsViewModel : ObservableObject
     public ObservableCollection<CommitmentRow> InstallmentRows { get; } = [];
     public ObservableCollection<CommitmentRow> SubscriptionRows { get; } = [];
     public ObservableCollection<CommitmentRow> BillRows { get; } = [];
+    public ObservableCollection<CommitmentRow> FixedRows { get; } = [];
     
     [ObservableProperty]
     public partial decimal LoansMonthlyTotal { get; set; }
+
+    [ObservableProperty] 
+    public partial CommitmentsViewMode SelectedView { get; set; } = CommitmentsViewMode.Overview;
     //public partial decimal InstallmentsMonthlyTotal { get; set; }
+    
+    [ObservableProperty]
+    public partial int TotalLoanCount { get; set; }
+    
+    [ObservableProperty]
+    public partial int HiddenLoanCount { get; set; }
 
     public CommitmentsViewModel(DataStore store)
     {
@@ -32,33 +45,52 @@ public partial class CommitmentsViewModel : ObservableObject
         LoanRows.Clear();
         InstallmentRows.Clear();
         SubscriptionRows.Clear();
+        FixedRows.Clear();
         BillRows.Clear();
+        
+        var loans = new List<CommitmentRow>();
+        
         foreach (var commitment in _store.Commitments)
         {
             var row = new CommitmentRow(commitment, _store.Transactions, DateTime.Today);
 
-            if (commitment is { Type: CommitmentType.Loan, Status: CommitmentStatus.Active }
+            if (commitment.IsSubscription)
+                SubscriptionRows.Add(row);
+            
+            else if (commitment is { Type: CommitmentType.Loan, Status: CommitmentStatus.Active }
                 && row.PaymentsLeft > 0)
-            {
-                LoanRows.Add(row);
-            }
+                loans.Add(row);
+            
             else if (commitment is {Type: CommitmentType.Installment, Status: CommitmentStatus.Active }
                 && row.PaymentsLeft > 0)
-            {
                 InstallmentRows.Add(row);
-            }
-            else if (commitment.IsSubscription)
-            {
-                SubscriptionRows.Add(row);
-            }
-            else if (commitment.Type is CommitmentType.Fixed or CommitmentType.Variable )
-            {
+            
+            else if (commitment.Type is CommitmentType.Variable)
                 BillRows.Add(row);
-            }
+            
+            else if (commitment.Type is CommitmentType.Fixed)
+                FixedRows.Add(row);
+            
         }
         
+        var sortedLoans = loans.OrderBy(r => r.PaymentsLeft).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
+
+        var shownLoans = SelectedView == CommitmentsViewMode.Overview ? sortedLoans.Take(1) : sortedLoans;
+        
+        foreach (var r in shownLoans) LoanRows.Add(r);
+        
+        TotalLoanCount = sortedLoans.Count;
+        HiddenLoanCount = sortedLoans.Count - LoanRows.Count;
         LoansMonthlyTotal = LoanRows.Sum(r => r.Commitment.Amount);
     }
+
+    [RelayCommand]
+    private void ShowView(CommitmentsViewMode mode)
+    {
+        SelectedView = mode;
+    }
+
+    partial void OnSelectedViewChanged(CommitmentsViewMode value) => Recalculate();
 
     [RelayCommand]
     private void AddCommitment()

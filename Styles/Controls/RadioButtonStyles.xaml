@@ -37,4 +37,44 @@
             </Setter.Value>
         </Setter>
     </Style>
+    
+    <!-- Commitments Buttons -->
+    <Style x:Key="CommitmentsRadioButton" TargetType="RadioButton">
+        <Setter Property="Height" Value="25"/>
+        <Setter Property="Margin" Value="3, 5, 2, 0"/>
+        <Setter Property="MinWidth" Value="40"/>
+        <Setter Property="FontFamily" Value="./../../Resources/Fonts/#Geom"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="border"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="8,2"
+                            BorderBrush="#A99BC9">
+                        <ContentPresenter HorizontalAlignment="Center" 
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="False">
+                            <Setter TargetName="border" Property="Background" Value="#d7d1de"/>
+                            <Setter Property="Foreground" Value="#514B5E"/>
+                            <Setter Property="FontWeight" Value="Medium"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#E0DAEA"/>
+                            <Setter Property="Foreground" Value="#514765"/>
+                            <Setter Property="FontWeight" Value="Medium"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#8178A5"/>
+                            <Setter Property="Foreground" Value="#F5F1EA"/>
+                            <Setter Property="FontWeight" Value="DemiBold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

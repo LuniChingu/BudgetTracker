@@ -112,7 +112,7 @@
         </Setter>
     </Style>
     
-    <!--Progress Bar -->
+    <!-- Category Progress Bar -->
     <Style x:Key="RoundedLinearProgressBarStyle" TargetType="ProgressBar">
         <Setter Property="Background" Value="#D5D1CB"/>
         <Setter Property="Height" Value="9"/>
