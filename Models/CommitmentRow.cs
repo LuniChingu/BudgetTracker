@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices.JavaScript;
+
 namespace BudgetTracker.Models;
 
 public class CommitmentRow
@@ -12,10 +14,9 @@ public class CommitmentRow
         AmountPaid = commitment.Amount * PaidCount;
         RemainingToPay = commitment.Amount * PaymentsLeft;
         Progress = commitment.InstallmentCount > 0 ? Math.Min(100.0, (double)PaidCount / Commitment.InstallmentCount * 100) : 0;
+        MonthlyEquivalent = commitment.Amount / Math.Max(1, commitment.IntervalMonths);
         FrequencyText = GetFrequencyText();
-        NextDueDate = PaymentsLeft > 0 
-            ? commitment.FirstDueDate.AddMonths(PaidCount * Math.Max(1, commitment.IntervalMonths)) 
-            : null;
+        NextDueDate = CalculateNextDueDate();
         IsDueThisMonth = CheckDueThisMonth(month);
         LastDate = commitment.FirstDueDate.AddMonths(Math.Max(0, commitment.InstallmentCount - 1));
     }
@@ -30,6 +31,7 @@ public class CommitmentRow
     public double Progress { get; }
     public string FrequencyText { get; }
     public bool IsDueThisMonth { get; }
+    public decimal MonthlyEquivalent { get; }
     public DateTime? NextDueDate { get; set; }
     public DateTime LastDate { get; }
 
@@ -52,5 +54,27 @@ public class CommitmentRow
         if (current < start) return false;
 
         return (current - start) % Commitment.IntervalMonths == 0;
+    }
+
+    private DateTime? CalculateNextDueDate()
+    {
+        int interval = Math.Max(1, Commitment.IntervalMonths);
+
+        if (Commitment.Type is CommitmentType.Loan or CommitmentType.Installment)
+        {
+            return PaymentsLeft > 0
+                ? Commitment.FirstDueDate.AddMonths(PaidCount * interval)
+                : null;
+        }
+
+        int k = 0;
+        var date = Commitment.FirstDueDate;
+        while (date.Date < DateTime.Today)
+        {
+            k++;
+            date = Commitment.FirstDueDate.AddMonths(k * interval);
+        }
+        
+        return date;
     }
 }

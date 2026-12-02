@@ -99,7 +99,7 @@
                 Background="#E8E2DC"
                 CornerRadius="10"
                 Margin="10, 0, 5, 10"
-                Padding="15"
+                Padding="15, 15, 15, 0"
                 Height="Auto"
                 VerticalAlignment="Top">
             
@@ -266,7 +266,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type models:CommitmentRow}">
                                         <Border Background="LightGray" Padding="8" Height="90"
-                                                CornerRadius="15">
+                                                CornerRadius="15" Margin="4">
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="35"/>
@@ -312,7 +312,8 @@
                                                                Style="{StaticResource CommitmentRowStyle}"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="3" Grid.Row="1">
-                                                    <TextBlock Text="{Binding NextDueDate, StringFormat={}{0:d MMM, yyyy}}" FontSize="16" FontWeight="DemiBold"
+                                                    <TextBlock Text="{Binding NextDueDate, StringFormat={}{0:d MMM, yyyy}}"
+                                                               FontSize="16" FontWeight="DemiBold"
                                                                Style="{StaticResource CommitmentRowStyle}"/>
                                                     <TextBlock Text="Next Payment" FontSize="12" 
                                                                Style="{StaticResource CommitmentRowStyle}"/>
@@ -327,92 +328,61 @@
                         <!--Subscriptions card -->
                         
                         <StackPanel Style="{StaticResource SubsSectionStyle}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Active Subscriptions · See all"
-                                       FontFamily="Resources/Fonts/#Geom"
-                                       FontSize="16"
-                                       FontWeight="Medium"
-                                       Foreground="#31223d"
-                                       VerticalAlignment="Bottom"
-                                       Margin="0,9,0,4"/>
-                        </StackPanel>
-                        
-                        <StackPanel>
-                            <Border Background="LightGray" Padding="8" Height="55" CornerRadius="12" Margin="0,0,0,8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="30"/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                    </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Active Subscriptions · See all"
+                                           FontFamily="Resources/Fonts/#Geom"
+                                           FontSize="16"
+                                           FontWeight="Medium"
+                                           Foreground="#31223d"
+                                           VerticalAlignment="Bottom"
+                                           Margin="0,9,0,4"/>
+                            </StackPanel>
+                            
+                            <ItemsControl ItemsSource="{Binding SubscriptionRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:CommitmentRow}">
+                                        <Border Background="LightGray" Padding="8" Height="55" 
+                                        CornerRadius="12" Margin="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="30"/>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition/>
+                                                </Grid.ColumnDefinitions>
                                 
-                                    <Ellipse Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center"
-                                         Margin="0,0,8,0"
-                                         Fill="DarkOliveGreen"
-                                         ToolTip="{Binding Commitment.Category}"/>
-                                    <TextBlock Grid.Column="1" Text="Subscription 1" FontSize="18" FontWeight="DemiBold"
-                                           Style="{StaticResource CommitmentRowStyle}"/>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="22 Nov, 2026" FontSize="18" FontWeight="DemiBold"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                        <TextBlock Text="Renewal Date" FontSize="12"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="3">
-                                        <TextBlock Text="₪ 29" FontSize="18" FontWeight="DemiBold"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                        <TextBlock Text="/Month" FontSize="12"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                    </StackPanel>
-                                    <Border Grid.Column="4" Background="PaleGreen" CornerRadius="10" Height="20" Width="70">
-                                        <TextBlock Text="Active" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="SeaGreen"/>
-                                    </Border>
-                                </Grid>
-                            </Border>
-                            <Border Background="LightGray" Padding="8" Height="55" CornerRadius="12" Margin="0,0,0,8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="30"/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                    </Grid.ColumnDefinitions>
-                                
-                                    <Ellipse Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center"
-                                         Margin="0,0,8,0"
-                                         Fill="DarkOliveGreen"
-                                         ToolTip="{Binding Commitment.Category}"/>
-                                    <TextBlock Grid.Column="1" Text="Subscription 2" FontSize="18" FontWeight="DemiBold"
-                                           Style="{StaticResource CommitmentRowStyle}"/>
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="22 Nov, 2026" FontSize="18" FontWeight="DemiBold"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                        <TextBlock Text="Renewal Date" FontSize="12"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="3">
-                                        <TextBlock Text="₪ 29" FontSize="18" FontWeight="DemiBold"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                        <TextBlock Text="/Month" FontSize="12"
-                                               HorizontalAlignment="Center"
-                                               Style="{StaticResource CommitmentRowStyle}"/>
-                                    </StackPanel>
-                                    <Border Grid.Column="4" Background="PaleGreen" CornerRadius="10" Height="20" Width="70">
-                                        <TextBlock Text="Active" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="SeaGreen"/>
-                                    </Border>
-                                </Grid>
-                            </Border>
-                        </StackPanel>
+                                                <Ellipse Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center"
+                                                         Margin="0,0,8,0" Fill="DarkOliveGreen"
+                                                         ToolTip="{Binding Commitment.Category}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Commitment.Name}" 
+                                                           FontSize="18" FontWeight="DemiBold"
+                                                           Style="{StaticResource CommitmentRowStyle}"/>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{Binding NextDueDate, StringFormat={}{0:d MMM, yyyy}}" FontSize="18" FontWeight="DemiBold"
+                                                               HorizontalAlignment="Center"
+                                                               Style="{StaticResource CommitmentRowStyle}"/>
+                                                    <TextBlock Text="Renewal Date" FontSize="12"
+                                                               HorizontalAlignment="Center"
+                                                               Style="{StaticResource CommitmentRowStyle}"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="3">
+                                                    <TextBlock Text="{Binding Commitment.Amount, StringFormat={}₪ {0:N0}}" 
+                                                               FontSize="18" FontWeight="DemiBold" HorizontalAlignment="Center"
+                                                               Style="{StaticResource CommitmentRowStyle}"/>
+                                                    <TextBlock Text="/Month" FontSize="12" HorizontalAlignment="Center"
+                                                               Style="{StaticResource CommitmentRowStyle}"/>
+                                                </StackPanel>
+                                                <Border Grid.Column="4" Background="PaleGreen" CornerRadius="10" Height="20" Width="70"
+                                                        ToolTip="{Binding Commitment.Status}">
+                                                    <TextBlock Text="Active" HorizontalAlignment="Center" 
+                                                               VerticalAlignment="Center" Foreground="SeaGreen"/>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                         
                         <!-- Bills Card -->

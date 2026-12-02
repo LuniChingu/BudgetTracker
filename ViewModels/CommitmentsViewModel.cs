@@ -21,6 +21,9 @@ public partial class CommitmentsViewModel : ObservableObject
     
     [ObservableProperty]
     public partial decimal LoansMonthlyTotal { get; set; }
+    
+    [ObservableProperty]
+    public partial decimal InstallmentsMonthlyTotal { get; set; }
 
     [ObservableProperty] 
     public partial CommitmentsViewMode SelectedView { get; set; } = CommitmentsViewMode.Overview;
@@ -30,7 +33,20 @@ public partial class CommitmentsViewModel : ObservableObject
     public partial int TotalLoanCount { get; set; }
     
     [ObservableProperty]
+    public partial int TotalInstallmentCount { get; set; }
+    
+    [ObservableProperty]
     public partial int HiddenLoanCount { get; set; }
+    
+    [ObservableProperty]
+    public partial int HiddenInstallmentCount { get; set; }
+    
+    [ObservableProperty]
+    public partial decimal SubscriptionsMonthlyTotal { get; set; }
+    [ObservableProperty]
+    public partial int ActiveSubscriptionCount { get; set; }
+    [ObservableProperty]
+    public partial int InactiveSubscriptionCount { get; set; }
 
     public CommitmentsViewModel(DataStore store)
     {
@@ -49,39 +65,63 @@ public partial class CommitmentsViewModel : ObservableObject
         BillRows.Clear();
         
         var loans = new List<CommitmentRow>();
+        var installments = new List<CommitmentRow>();
+        var subscriptions = new List<CommitmentRow>();
         
         foreach (var commitment in _store.Commitments)
         {
             var row = new CommitmentRow(commitment, _store.Transactions, DateTime.Today);
 
             if (commitment.IsSubscription)
-                SubscriptionRows.Add(row);
-            
-            else if (commitment is { Type: CommitmentType.Loan, Status: CommitmentStatus.Active }
-                && row.PaymentsLeft > 0)
+            {
+                subscriptions.Add(row);
+                continue;
+            }
+
+            if (commitment.Status is not CommitmentStatus.Active) continue;
+
+            if (commitment is { Type: CommitmentType.Loan, Status: CommitmentStatus.Active }
+                     && row.PaymentsLeft > 0)
                 loans.Add(row);
-            
-            else if (commitment is {Type: CommitmentType.Installment, Status: CommitmentStatus.Active }
-                && row.PaymentsLeft > 0)
-                InstallmentRows.Add(row);
-            
+
+            else if (commitment is { Type: CommitmentType.Installment, Status: CommitmentStatus.Active }
+                     && row.PaymentsLeft > 0)
+                installments.Add(row);
+
             else if (commitment.Type is CommitmentType.Variable)
                 BillRows.Add(row);
-            
+
             else if (commitment.Type is CommitmentType.Fixed)
                 FixedRows.Add(row);
-            
+
         }
         
         var sortedLoans = loans.OrderBy(r => r.PaymentsLeft).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
+        var sortedInstallments = installments.OrderBy(r => r.PaymentsLeft). ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
+        var activeSubs = subscriptions.Where(r => r.Commitment.Status is CommitmentStatus.Active).OrderBy(r => r.NextDueDate).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
+        var allSubs = subscriptions.OrderBy(r => r.Commitment.Status).ThenBy(r => r.NextDueDate).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
+        
+        bool overview = SelectedView == CommitmentsViewMode.Overview;
 
-        var shownLoans = SelectedView == CommitmentsViewMode.Overview ? sortedLoans.Take(1) : sortedLoans;
+        var shownLoans = overview ? sortedLoans.Take(1) : sortedLoans;
+        var shownInstallments = overview ? sortedInstallments.Take(2) : sortedInstallments;
+        var shownSubs = SelectedView == CommitmentsViewMode.Subscriptions ? allSubs : activeSubs.Take(3);
         
         foreach (var r in shownLoans) LoanRows.Add(r);
-        
+        foreach (var r in shownInstallments) InstallmentRows.Add(r);
+        foreach (var r in shownSubs) SubscriptionRows.Add(r);
+
         TotalLoanCount = sortedLoans.Count;
         HiddenLoanCount = sortedLoans.Count - LoanRows.Count;
-        LoansMonthlyTotal = LoanRows.Sum(r => r.Commitment.Amount);
+        LoansMonthlyTotal = sortedLoans.Sum(r => r.Commitment.Amount);
+        
+        TotalInstallmentCount = sortedInstallments.Count;
+        HiddenInstallmentCount  = sortedInstallments.Count - InstallmentRows.Count;
+        InstallmentsMonthlyTotal = sortedInstallments.Sum(r => r.Commitment.Amount);
+        
+        ActiveSubscriptionCount = activeSubs.Count;
+        InactiveSubscriptionCount = subscriptions.Count - activeSubs.Count;
+        SubscriptionsMonthlyTotal = subscriptions.Sum(r => r.MonthlyEquivalent);
     }
 
     [RelayCommand]
