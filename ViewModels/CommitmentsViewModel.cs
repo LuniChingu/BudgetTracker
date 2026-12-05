@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace BudgetTracker.ViewModels;
 
-public enum CommitmentsViewMode { Overview, Loans, Installments, Subscriptions, Bills, Fixed }
+public enum CommitmentsViewMode { Overview, Loans, Installments, Subscriptions, Bills}
 
 public partial class CommitmentsViewModel : ObservableObject
 {

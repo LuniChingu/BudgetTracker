@@ -1,6 +1,6 @@
-using System.Runtime.InteropServices.JavaScript;
-
 namespace BudgetTracker.Models;
+
+public enum BillState {Due, Overdue, Paid, NotDueThisMonth}
 
 public class CommitmentRow
 {
@@ -19,6 +19,8 @@ public class CommitmentRow
         NextDueDate = CalculateNextDueDate();
         IsDueThisMonth = CheckDueThisMonth(month);
         LastDate = commitment.FirstDueDate.AddMonths(Math.Max(0, commitment.InstallmentCount - 1));
+        
+        if (Commitment.Type is CommitmentType.Fixed or CommitmentType.Variable && !commitment.IsSubscription) CalculateBillState(transactions);
     }
     
     public Commitment Commitment { get; }
@@ -32,8 +34,14 @@ public class CommitmentRow
     public string FrequencyText { get; }
     public bool IsDueThisMonth { get; }
     public decimal MonthlyEquivalent { get; }
-    public DateTime? NextDueDate { get; set; }
+    public DateTime? NextDueDate { get; }
     public DateTime LastDate { get; }
+    
+    public BillState BillState { get; private set; }
+    public DateTime? CycleDueDate { get; private set; }
+    public Transaction? CyclePayment { get; private set; }
+    public DateTime SortDate { get; private set; }
+    private static bool  IsInThisMonth(DateTime date) => date.Year == DateTime.Today.Year && date.Month == DateTime.Today.Month;
 
     private string GetFrequencyText() => Commitment.IntervalMonths switch
     {
@@ -76,5 +84,55 @@ public class CommitmentRow
         }
         
         return date;
+    }
+
+    private void CalculateBillState(IEnumerable<Transaction> transactions)
+    {
+        CyclePayment = null;
+
+        if (Commitment.FirstDueDate == default)
+        {
+            BillState = BillState.NotDueThisMonth;
+            CycleDueDate = null;
+            SortDate = DateTime.MaxValue;
+            return;
+        }
+        
+        var interval = Math.Max(1, Commitment.IntervalMonths);
+        
+        var payments = transactions
+            .Where(t => t.CommitmentId == Commitment.Id)
+            .OrderBy(t => t.Date)
+            .ToList();
+        
+        var paidCount = payments.Count;
+        var today = DateTime.Today;
+        
+        var firstUnpaid = Commitment.FirstDueDate.AddMonths(paidCount * interval);
+        var lastPaidDue = Commitment.FirstDueDate.AddMonths((paidCount - 1) * interval);
+
+        if (firstUnpaid < today)
+        {
+            BillState = Commitment.IsAutoCharge ? BillState.Due : BillState.Overdue;
+            CycleDueDate = firstUnpaid;
+        }
+        else if (IsInThisMonth(firstUnpaid))
+        {
+            BillState = BillState.Due;
+            CycleDueDate = firstUnpaid;
+        }
+        else if (paidCount > 0 && IsInThisMonth(lastPaidDue))
+        {
+            BillState = BillState.Paid;
+            CycleDueDate = lastPaidDue;
+            CyclePayment = payments.Last();
+        }
+        else
+        {
+            BillState = BillState.NotDueThisMonth;
+            CycleDueDate = firstUnpaid;
+        }
+        
+        SortDate = firstUnpaid;
     }
 }

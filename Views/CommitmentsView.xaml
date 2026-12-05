@@ -131,7 +131,7 @@
                 <!-- ViewMode Buttons -->
                 
                 <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
-                    <RadioButton Content="All" GroupName="CommitmentsViewModes" IsChecked="True"
+                    <RadioButton Content="Overview" GroupName="CommitmentsViewModes" IsChecked="True"
                                  Style="{StaticResource CommitmentsRadioButton}"
                                  Command="{Binding ShowViewCommand}"
                                  CommandParameter="{x:Static viewModels:CommitmentsViewMode.Overview}"/>
@@ -151,10 +151,6 @@
                                  Style="{StaticResource CommitmentsRadioButton}"
                                  Command="{Binding ShowViewCommand}"
                                  CommandParameter="{x:Static viewModels:CommitmentsViewMode.Bills}"/>
-                    <RadioButton Content="Fixed" GroupName="CommitmentsViewModes"
-                                 Style="{StaticResource CommitmentsRadioButton}"
-                                 Command="{Binding ShowViewCommand}"
-                                 CommandParameter="{x:Static viewModels:CommitmentsViewMode.Fixed}"/>
                 </StackPanel>
                 
                 <!--Commitments Central card views content -->
@@ -165,20 +161,27 @@
                         <!-- Loans card -->
                         <StackPanel Style="{StaticResource LoansSectionStyle}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Loans · See all # loans ·"
+                                <TextBlock Text="Loans ·"
                                         FontFamily="Resources/Fonts/#Geom"
                                         FontSize="16"
                                         FontWeight="Medium"
                                         Foreground="#31223d"
                                         VerticalAlignment="Bottom"
                                         Margin="0,5,0,4"/>
-                                <TextBlock Text="₪ 2,300/mo"
+                                <TextBlock Text="{Binding LoansMonthlyTotal, StringFormat={}₪ {0:N0}/mo}"
                                         FontFamily="Resources/Fonts/#Geom"
                                         FontSize="16"
                                         FontWeight="Medium"
                                         Foreground="#31223d"
                                         VerticalAlignment="Bottom"
                                         Margin="6,5,0,4"/>
+                                <TextBlock Text="{Binding TotalLoanCount, StringFormat={}see all {0:N0} loans}"
+                                           FontFamily="Resources/Fonts/#Geom"
+                                           FontSize="12"
+                                           FontWeight="Medium"
+                                           Foreground="#655D83"
+                                           VerticalAlignment="Bottom"
+                                           Margin="6,5,0,4"/>
                             </StackPanel>
                             <ItemsControl ItemsSource="{Binding LoanRows}">
                                 <ItemsControl.ItemTemplate>
@@ -253,13 +256,20 @@
                         
                         <StackPanel Style="{StaticResource InstallmentsSectionStyle}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Installments · See all"
+                                <TextBlock Text="Installments"
                                            FontFamily="Resources/Fonts/#Geom"
                                            FontSize="16"
                                            FontWeight="Medium"
                                            Foreground="#31223d"
                                            VerticalAlignment="Bottom"
                                            Margin="0,9,0,4"/>
+                                <TextBlock Text="See all"
+                                           FontFamily="Resources/Fonts/#Geom"
+                                           FontSize="12"
+                                           FontWeight="Medium"
+                                           Foreground="#655D83"
+                                           VerticalAlignment="Bottom"
+                                           Margin="5,9,0,4"/>
                             </StackPanel>
                             
                             <ItemsControl ItemsSource="{Binding InstallmentRows}">
@@ -329,13 +339,20 @@
                         
                         <StackPanel Style="{StaticResource SubsSectionStyle}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Active Subscriptions · See all"
+                                <TextBlock Text="Active Subscriptions"
                                            FontFamily="Resources/Fonts/#Geom"
                                            FontSize="16"
                                            FontWeight="Medium"
                                            Foreground="#31223d"
                                            VerticalAlignment="Bottom"
                                            Margin="0,9,0,4"/>
+                                <TextBlock Text="See all"
+                                           FontFamily="Resources/Fonts/#Geom"
+                                           FontSize="12"
+                                           FontWeight="Medium"
+                                           Foreground="#655D83"
+                                           VerticalAlignment="Bottom"
+                                           Margin="5,9,0,4"/>
                             </StackPanel>
                             
                             <ItemsControl ItemsSource="{Binding SubscriptionRows}">
@@ -353,7 +370,8 @@
                                                 </Grid.ColumnDefinitions>
                                 
                                                 <Ellipse Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center"
-                                                         Margin="0,0,8,0" Fill="DarkOliveGreen"
+                                                         Margin="0,0,8,0" Fill="{Binding Commitment.Category, 
+                                                         Converter={StaticResource CategoryToGroupBrushConverter}}"
                                                          ToolTip="{Binding Commitment.Category}"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Commitment.Name}" 
                                                            FontSize="18" FontWeight="DemiBold"
@@ -370,14 +388,11 @@
                                                     <TextBlock Text="{Binding Commitment.Amount, StringFormat={}₪ {0:N0}}" 
                                                                FontSize="18" FontWeight="DemiBold" HorizontalAlignment="Center"
                                                                Style="{StaticResource CommitmentRowStyle}"/>
-                                                    <TextBlock Text="/Month" FontSize="12" HorizontalAlignment="Center"
+                                                    <TextBlock Text="{Binding FrequencyText}" FontSize="12" HorizontalAlignment="Center"
                                                                Style="{StaticResource CommitmentRowStyle}"/>
                                                 </StackPanel>
-                                                <Border Grid.Column="4" Background="PaleGreen" CornerRadius="10" Height="20" Width="70"
-                                                        ToolTip="{Binding Commitment.Status}">
-                                                    <TextBlock Text="Active" HorizontalAlignment="Center" 
-                                                               VerticalAlignment="Center" Foreground="SeaGreen"/>
-                                                </Border>
+                                                <ContentControl Grid.Column="4" Style="{StaticResource SubStatusChipStyle}" 
+                                                                Content="{Binding Commitment.Status}"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -390,7 +405,7 @@
                             <TextBlock Text="will be added soon"></TextBlock>
                         </StackPanel>
                         <StackPanel Style="{StaticResource FixedSectionStyle}">
-                            <TextBlock Text="will be added soon"></TextBlock>
+                            <TextBlock Text="will be added soon"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>

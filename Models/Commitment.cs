@@ -1,8 +1,7 @@
 namespace BudgetTracker.Models;
 
 public enum CommitmentType {Fixed, Variable, Installment, Loan}
-public enum CommitmentStatus {None, Active, Frozen, Cancelled}
-
+public enum CommitmentStatus {None, Active, Paused, Cancelled}
 
 public class Commitment
 {
@@ -11,7 +10,6 @@ public class Commitment
     
     public decimal Amount { get; set; }
     public string Category { get; set; } = "";
-    
     public CommitmentType Type { get; set; }
     
     public DateTime FirstDueDate { get; set; }
