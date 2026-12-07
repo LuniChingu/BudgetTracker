@@ -43,6 +43,56 @@ public class CommitmentRow
     public DateTime SortDate { get; private set; }
     private static bool  IsInThisMonth(DateTime date) => date.Year == DateTime.Today.Year && date.Month == DateTime.Today.Month;
 
+    public string DateLabel => BillState switch
+    {
+        BillState.Paid => "Paid on",
+        BillState.Overdue => "Was due",
+        BillState.NotDueThisMonth => "Next due",
+        _ => "Due"
+    };
+
+    public string DisplayDate
+    {
+        get
+        {
+            if (BillState is BillState.Paid && CyclePayment is not null)
+                return CyclePayment.Date.ToString("d MMM");
+            
+            return CycleDueDate?.Date.ToString("d MMM") ?? "-";
+        }
+    }
+
+    public string DisplayAmount
+    {
+        get
+        {
+            if (BillState == BillState.Paid && CyclePayment is not null)
+                return $"₪ {CyclePayment.Amount:N0}";
+            if (Commitment.Type is CommitmentType.Variable)
+                return $"₪ ~{Commitment.Amount:N0}";
+
+            return $"₪ {Commitment.Amount:N0}";
+        }
+    }
+
+    public string AmountLabel
+    {
+        get
+        {
+            if (BillState is BillState.Paid)
+                return "Paid";
+            if (Commitment.Type is CommitmentType.Variable)
+                return "Estimated";
+
+            return "To Pay";
+        }
+    }
+
+    public string AutoChargeText =>
+        CycleDueDate.HasValue && CycleDueDate.Value <= DateTime.Today
+            ? "Auto-Charged"
+            : "Automatic";
+
     private string GetFrequencyText() => Commitment.IntervalMonths switch
     {
         <= 0 => "Not set",

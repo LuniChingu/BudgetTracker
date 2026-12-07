@@ -17,7 +17,6 @@ public partial class CommitmentsViewModel : ObservableObject
     public ObservableCollection<CommitmentRow> InstallmentRows { get; } = [];
     public ObservableCollection<CommitmentRow> SubscriptionRows { get; } = [];
     public ObservableCollection<CommitmentRow> BillRows { get; } = [];
-    public ObservableCollection<CommitmentRow> FixedRows { get; } = [];
     
     [ObservableProperty]
     public partial decimal LoansMonthlyTotal { get; set; }
@@ -61,16 +60,19 @@ public partial class CommitmentsViewModel : ObservableObject
         LoanRows.Clear();
         InstallmentRows.Clear();
         SubscriptionRows.Clear();
-        FixedRows.Clear();
         BillRows.Clear();
         
         var loans = new List<CommitmentRow>();
         var installments = new List<CommitmentRow>();
         var subscriptions = new List<CommitmentRow>();
+        var bills = new List<CommitmentRow>();
         
         foreach (var commitment in _store.Commitments)
         {
             var row = new CommitmentRow(commitment, _store.Transactions, DateTime.Today);
+            
+            System.Diagnostics.Debug.WriteLine(
+                $"LOOP {commitment.Name}: type {commitment.Type}, status {commitment.Status}, sub {commitment.IsSubscription}");
 
             if (commitment.IsSubscription)
             {
@@ -80,26 +82,24 @@ public partial class CommitmentsViewModel : ObservableObject
 
             if (commitment.Status is not CommitmentStatus.Active) continue;
 
-            if (commitment is { Type: CommitmentType.Loan, Status: CommitmentStatus.Active }
+            if (commitment.Type is CommitmentType.Loan
                      && row.PaymentsLeft > 0)
                 loans.Add(row);
 
-            else if (commitment is { Type: CommitmentType.Installment, Status: CommitmentStatus.Active }
+            else if (commitment.Type is CommitmentType.Installment
                      && row.PaymentsLeft > 0)
                 installments.Add(row);
 
-            else if (commitment.Type is CommitmentType.Variable)
-                BillRows.Add(row);
-
-            else if (commitment.Type is CommitmentType.Fixed)
-                FixedRows.Add(row);
-
+            else if (commitment.Type is CommitmentType.Variable or CommitmentType.Fixed)
+                bills.Add(row);
+            
         }
         
         var sortedLoans = loans.OrderBy(r => r.PaymentsLeft).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
-        var sortedInstallments = installments.OrderBy(r => r.PaymentsLeft). ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
+        var sortedInstallments = installments.OrderBy(r => r.PaymentsLeft).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
         var activeSubs = subscriptions.Where(r => r.Commitment.Status is CommitmentStatus.Active).OrderBy(r => r.NextDueDate).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
         var allSubs = subscriptions.OrderBy(r => r.Commitment.Status).ThenBy(r => r.NextDueDate).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
+        var sortedBills = bills.OrderBy(r => r.SortDate).ToList();
         
         bool overview = SelectedView == CommitmentsViewMode.Overview;
 
@@ -110,6 +110,11 @@ public partial class CommitmentsViewModel : ObservableObject
         foreach (var r in shownLoans) LoanRows.Add(r);
         foreach (var r in shownInstallments) InstallmentRows.Add(r);
         foreach (var r in shownSubs) SubscriptionRows.Add(r);
+        foreach (var r in sortedBills)
+        {
+            BillRows.Add(r);
+            System.Diagnostics.Debug.WriteLine($"BILL {r.Commitment.Name}: {r.BillState}, sort {r.SortDate:d}");
+        }
 
         TotalLoanCount = sortedLoans.Count;
         HiddenLoanCount = sortedLoans.Count - LoanRows.Count;

@@ -1,6 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     
+    <!-- Subscriptions Status Chip -->
+    
     <Style x:Key="SubStatusChipStyle" TargetType="ContentControl">
         <Setter Property="Background" Value="PaleGreen"/>
         <Setter Property="Foreground" Value="DarkGreen"/>
@@ -33,6 +35,46 @@
                 <Setter Property="Foreground" Value="DimGray"/>
             </DataTrigger>
         </Style.Triggers>
+    </Style>
+    
+    <!-- Bills Status Chip -->
+    
+    <Style x:Key="BillStatusChipStyle" TargetType="ContentControl">
+        <Setter Property="Background" Value="Khaki"/>
+        <Setter Property="Foreground" Value="DarkOliveGreen"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="Width" Value="70"/>
+        <Setter Property="FontFamily" Value="./../../Resources/Fonts/#Geom"></Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{TemplateBinding Background}" 
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="10">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding BillState}" Value="Overdue">
+                <Setter Property="Background" Value="MistyRose"/>
+                <Setter Property="TextElement.Foreground" Value="Firebrick"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding BillState}" Value="Paid">
+                <Setter Property="Background" Value="PaleGreen"/>
+                <Setter Property="TextElement.Foreground" Value="SeaGreen"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding BillState}" Value="NotDueThisMonth">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+        
     </Style>
     
 </ResourceDictionary>

@@ -178,4 +178,17 @@
         <Setter Property="InnerRadius" Value="70"/>
     </Style>
     
+    <!-- Commitments Row Borders -->
+    <Style x:Key="BillRowBorder" TargetType="Border">
+        <Setter Property="Background" Value="LightGray"/>
+        <Setter Property="Padding" Value="8"/>
+        <Setter Property="MinHeight" Value="55"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding BillState}" Value="NotDueThisMonth">
+                <Setter Property="Opacity" Value="0.5"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    
 </ResourceDictionary>
