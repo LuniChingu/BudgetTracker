@@ -36,10 +36,16 @@ public partial class CommitmentsViewModel : ObservableObject
     public partial int TotalInstallmentCount { get; set; }
     
     [ObservableProperty]
+    public partial int TotalSubscriptionCount { get; set; }
+    
+    [ObservableProperty]
     public partial int HiddenLoanCount { get; set; }
     
     [ObservableProperty]
     public partial int HiddenInstallmentCount { get; set; }
+    
+    [ObservableProperty]
+    public partial int HiddenSubscriptionCount { get; set; }
     
     [ObservableProperty]
     public partial decimal SubscriptionsMonthlyTotal { get; set; }
@@ -125,6 +131,8 @@ public partial class CommitmentsViewModel : ObservableObject
         HiddenInstallmentCount  = sortedInstallments.Count - InstallmentRows.Count;
         InstallmentsMonthlyTotal = sortedInstallments.Sum(r => r.Commitment.Amount);
         
+        TotalSubscriptionCount = allSubs.Count;
+        HiddenSubscriptionCount = allSubs.Count - SubscriptionRows.Count;
         ActiveSubscriptionCount = activeSubs.Count;
         InactiveSubscriptionCount = subscriptions.Count - activeSubs.Count;
         SubscriptionsMonthlyTotal = subscriptions.Sum(r => r.MonthlyEquivalent);

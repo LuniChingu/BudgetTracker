@@ -21,6 +21,7 @@
             <conv:CategoryToBrushConverter x:Key="CategoryToBrushConverter"/>
             <conv:CategoryToIconConverter x:Key="CategoryToIconConverter"/>
             <conv:CategoryToGroupBrushConverter x:Key="CategoryToGroupBrushConverter"/>
+            <conv:ViewModeToBoolConverter x:Key="ViewModeToBoolConverter"/>
             <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Resources/Fonts/Geom.ttf#Geom</FontFamily>
         </ResourceDictionary>
     </Application.Resources>

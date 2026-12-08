@@ -76,7 +76,6 @@
     </Style>
     
     <Style x:Key="BillAutoText" TargetType="TextBlock" BasedOn="{StaticResource RowLabelText}">
-        <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding Commitment.IsAutoCharge}" Value="True">
@@ -86,6 +85,60 @@
                 <Setter Property="Visibility" Value="Collapsed"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding BillState}" Value="NotDueThisMonth">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    
+    <!-- Commitment Headers -->
+    
+    <Style x:Key="CommitmentSectionHeaderStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="./../../Resources/Fonts/#Geom"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="#31223D"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="Margin" Value="0,5,0,4"/>
+    </Style>
+    
+    <Style x:Key="SeeAllTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="./../../Resources/Fonts/#Geom"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </Style>
+    
+    <Style x:Key="SeeAllLoanStyle" TargetType="TextBlock" BasedOn="{StaticResource SeeAllTextStyle}">
+        <Setter Property="Visibility" Value="Visible"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding TotalLoanCount}" Value="0">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding SelectedView}" Value="Loans">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    
+    <Style x:Key="SeeAllInstallmentStyle" TargetType="TextBlock" BasedOn="{StaticResource SeeAllTextStyle}">
+        <Setter Property="Visibility" Value="Visible"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding TotalInstallmentCount}" Value="0">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding SelectedView}" Value="Installments">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    
+    <Style x:Key="SeeAllSubStyle" TargetType="TextBlock" BasedOn="{StaticResource SeeAllTextStyle}">
+        <Setter Property="Visibility" Value="Visible"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding TotalInstallmentCount}" Value="0">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding SelectedView}" Value="Subscriptions">
                 <Setter Property="Visibility" Value="Collapsed"/>
             </DataTrigger>
         </Style.Triggers>

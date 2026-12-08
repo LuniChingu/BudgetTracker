@@ -137,15 +137,18 @@
                                  CommandParameter="{x:Static viewModels:CommitmentsViewMode.Overview}"/>
                     <RadioButton Content="Loans" GroupName="CommitmentsViewModes"
                                  Style="{StaticResource CommitmentsRadioButton}"
-                                 Command="{Binding ShowViewCommand}"
+                                 IsChecked="{Binding SelectedView, Converter={StaticResource ViewModeToBoolConverter},
+                                 ConverterParameter=Loans}"
                                  CommandParameter="{x:Static viewModels:CommitmentsViewMode.Loans}"/>
                     <RadioButton Content="Installments" GroupName="CommitmentsViewModes"
                                  Style="{StaticResource CommitmentsRadioButton}"
-                                 Command="{Binding ShowViewCommand}"
+                                 IsChecked="{Binding SelectedView, Converter={StaticResource ViewModeToBoolConverter},
+                                 ConverterParameter=Installments}"
                                  CommandParameter="{x:Static viewModels:CommitmentsViewMode.Installments}"/>
                     <RadioButton Content="Subscriptions" GroupName="CommitmentsViewModes"
                                  Style="{StaticResource CommitmentsRadioButton}"
-                                 Command="{Binding ShowViewCommand}"
+                                 IsChecked="{Binding SelectedView, Converter={StaticResource ViewModeToBoolConverter},
+                                 ConverterParameter=Subscriptions}"
                                  CommandParameter="{x:Static viewModels:CommitmentsViewMode.Subscriptions}"/>
                     <RadioButton Content="Bills" GroupName="CommitmentsViewModes"
                                  Style="{StaticResource CommitmentsRadioButton}"
@@ -162,26 +165,19 @@
                         <StackPanel Style="{StaticResource LoansSectionStyle}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Loans ·"
-                                        FontFamily="Resources/Fonts/#Geom"
-                                        FontSize="16"
-                                        FontWeight="Medium"
-                                        Foreground="#31223d"
-                                        VerticalAlignment="Bottom"
-                                        Margin="0,5,0,4"/>
+                                        Style="{StaticResource CommitmentSectionHeaderStyle}"/>
                                 <TextBlock Text="{Binding LoansMonthlyTotal, StringFormat={}₪ {0:N0}/mo}"
-                                        FontFamily="Resources/Fonts/#Geom"
-                                        FontSize="16"
-                                        FontWeight="Medium"
-                                        Foreground="#31223d"
-                                        VerticalAlignment="Bottom"
-                                        Margin="6,5,0,4"/>
-                                <TextBlock Text="{Binding TotalLoanCount, StringFormat={}see all {0:N0} loans}"
+                                           Style="{StaticResource CommitmentSectionHeaderStyle}"
+                                           Margin="6,5,0,4"/>
+                                <TextBlock Style="{StaticResource SeeAllLoanStyle}"
                                            FontFamily="Resources/Fonts/#Geom"
-                                           FontSize="12"
-                                           FontWeight="Medium"
                                            Foreground="#655D83"
-                                           VerticalAlignment="Bottom"
-                                           Margin="6,5,0,6"/>
+                                           Margin="6,5,0,6">
+                                    <Hyperlink Command="{Binding ShowViewCommand}" 
+                                               CommandParameter="{x:Static viewModels:CommitmentsViewMode.Loans}">
+                                        <Run Text="{Binding TotalLoanCount, StringFormat='see all {0:N0} loans', Mode=OneWay}"/>
+                                    </Hyperlink>
+                                </TextBlock>
                             </StackPanel>
                             
                             <ItemsControl ItemsSource="{Binding LoanRows}">
@@ -270,19 +266,16 @@
                         <StackPanel Style="{StaticResource InstallmentsSectionStyle}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Installments"
-                                           FontFamily="Resources/Fonts/#Geom"
-                                           FontSize="16"
-                                           FontWeight="Medium"
-                                           Foreground="#31223d"
-                                           VerticalAlignment="Bottom"
+                                           Style="{StaticResource CommitmentSectionHeaderStyle}"
                                            Margin="0,9,0,4"/>
-                                <TextBlock Text="See all"
-                                           FontFamily="Resources/Fonts/#Geom"
-                                           FontSize="12"
-                                           FontWeight="Medium"
+                                <TextBlock Style="{StaticResource SeeAllInstallmentStyle}"
                                            Foreground="#655D83"
-                                           VerticalAlignment="Bottom"
-                                           Margin="5,9,0,5"/>
+                                           Margin="5,9,0,5">
+                                    <Hyperlink Command="{Binding ShowViewCommand}" 
+                                               CommandParameter="{x:Static viewModels:CommitmentsViewMode.Installments}">
+                                        <Run Text="See all"/>
+                                    </Hyperlink>
+                                </TextBlock>
                             </StackPanel>
                             
                             <ItemsControl ItemsSource="{Binding InstallmentRows}">
@@ -309,8 +302,8 @@
                                                          ToolTip="{Binding Commitment.Category}"/>
                                                 <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Commitment.Name}" FontSize="18" FontWeight="DemiBold"
                                                            Style="{StaticResource CommitmentRowStyle}"/>
-                                                <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding TotalToPay, StringFormat={}₪ {0:N0} Total}" HorizontalAlignment="Right"
-                                                           Margin="0,0,18,0"
+                                                <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding TotalToPay, 
+                                                StringFormat={}₪ {0:N0} Total}" HorizontalAlignment="Right"
                                                            Style="{StaticResource CommitmentRowStyle}"/>
                                                 <StackPanel Grid.Column="1" Grid.Row="1">
                                                     <TextBlock Text="{Binding Commitment.Amount, StringFormat={}₪ {0:N0}}" 
@@ -347,20 +340,17 @@
                         
                         <StackPanel Style="{StaticResource SubsSectionStyle}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Active Subscriptions"
-                                           FontFamily="Resources/Fonts/#Geom"
-                                           FontSize="16"
-                                           FontWeight="Medium"
-                                           Foreground="#31223d"
-                                           VerticalAlignment="Bottom"
+                                <TextBlock Text="Subscriptions"
+                                           Style="{StaticResource CommitmentSectionHeaderStyle}"
                                            Margin="0,9,0,4"/>
-                                <TextBlock Text="See all"
-                                           FontFamily="Resources/Fonts/#Geom"
-                                           FontSize="12"
-                                           FontWeight="Medium"
+                                <TextBlock Style="{StaticResource SeeAllSubStyle}"
                                            Foreground="#655D83"
-                                           VerticalAlignment="Bottom"
-                                           Margin="5,9,0,5"/>
+                                           Margin="5,9,0,5">
+                                    <Hyperlink Command="{Binding ShowViewCommand}" 
+                                               CommandParameter="{x:Static viewModels:CommitmentsViewMode.Subscriptions}">
+                                    <Run Text="See all"/>
+                                    </Hyperlink>
+                                </TextBlock>
                             </StackPanel>
                             
                             <ItemsControl ItemsSource="{Binding SubscriptionRows}">
