@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows.Documents;
 using CommunityToolkit.Mvvm.ComponentModel;
 using BudgetTracker.Models;
@@ -101,7 +102,7 @@ public partial class CommitmentsViewModel : ObservableObject
         var allSubs = subscriptions.OrderBy(r => r.Commitment.Status).ThenBy(r => r.NextDueDate).ThenBy(r => r.Commitment.Name, StringComparer.Ordinal).ToList();
         var sortedBills = bills.OrderBy(r => r.SortDate).ToList();
         
-        bool overview = SelectedView == CommitmentsViewMode.Overview;
+        var overview = SelectedView == CommitmentsViewMode.Overview;
 
         var shownLoans = overview ? sortedLoans.Take(1) : sortedLoans;
         var shownInstallments = overview ? sortedInstallments.Take(2) : sortedInstallments;
@@ -161,6 +162,46 @@ public partial class CommitmentsViewModel : ObservableObject
         
         _store.Commitments.Remove(commitment);
         _store.Save();
+        Recalculate();
+    }
+
+    [RelayCommand]
+    private void MarkPaid(CommitmentRow row)
+    {
+        if (row.Commitment.Type is CommitmentType.Variable)
+        {
+            row.EnteredAmount = row.Commitment.Amount.ToString("0.##", CultureInfo.InvariantCulture);
+            row.IsEnteringAmount = true;
+            return;
+        }
+        
+        AddBillPayment(row, row.Commitment.Amount);
+    }
+
+    [RelayCommand]
+    private void ConfirmPaid(CommitmentRow row)
+    {
+        if (!decimal.TryParse(row.EnteredAmount, out decimal amount) || amount <= 0)
+            return;
+        
+        AddBillPayment(row, amount);
+    }
+    
+    [RelayCommand]
+    private void CancelPaid(CommitmentRow row) => row.IsEnteringAmount = false;
+
+    private void AddBillPayment(CommitmentRow row, decimal amount)
+    {
+        var transaction = new Transaction
+        {
+            TransactionName = row.Commitment.Name,
+            Date = DateTime.Today,
+            Amount = amount,
+            Category = row.Commitment.Category,
+            CommitmentId = row.Commitment.Id,
+        };
+        
+        _store.Transactions.Add(transaction);
         Recalculate();
     }
 }

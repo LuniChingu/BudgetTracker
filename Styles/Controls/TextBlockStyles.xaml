@@ -75,4 +75,20 @@
         <Setter Property="FontSize" Value="12"/>
     </Style>
     
+    <Style x:Key="BillAutoText" TargetType="TextBlock" BasedOn="{StaticResource RowLabelText}">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Commitment.IsAutoCharge}" Value="True">
+                <Setter Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding BillState}" Value="Paid">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding BillState}" Value="NotDueThisMonth">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    
 </ResourceDictionary>

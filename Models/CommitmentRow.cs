@@ -1,8 +1,11 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace BudgetTracker.Models;
 
 public enum BillState {Due, Overdue, Paid, NotDueThisMonth}
 
-public class CommitmentRow
+public partial class CommitmentRow : ObservableObject
 {
     public CommitmentRow(Commitment commitment, IEnumerable<Transaction> transactions, DateTime month)
     {
@@ -56,9 +59,9 @@ public class CommitmentRow
         get
         {
             if (BillState is BillState.Paid && CyclePayment is not null)
-                return CyclePayment.Date.ToString("d MMM");
+                return CyclePayment.Date.ToString("d MMM", CultureInfo.InvariantCulture);
             
-            return CycleDueDate?.Date.ToString("d MMM") ?? "-";
+            return CycleDueDate?.Date.ToString("d MMM", CultureInfo.InvariantCulture) ?? "-";
         }
     }
 
@@ -185,4 +188,10 @@ public class CommitmentRow
         
         SortDate = firstUnpaid;
     }
+    
+    [ObservableProperty]
+    public partial bool IsEnteringAmount { get; set; }
+
+    [ObservableProperty] 
+    public partial string EnteredAmount { get; set; } = "";
 }
